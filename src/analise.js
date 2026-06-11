@@ -1,4 +1,4 @@
-async function analisarResultado(resultados) {
+function analisarResultado(resultados) {
     const analises = [];
 
     for (let i = 1; i < resultados.length; i++) {
@@ -23,16 +23,19 @@ async function analisarResultado(resultados) {
                 tipo: "INICIO_IMPOSTO",
                 rendaAnterior: anterior.rendaTributavel,
                 rendaAtual: atual.rendaTributavel,
+                impostoAnterior: anterior.impostoDevido,
+                impostoAtual: atual.impostoDevido,
                 observacao: "O imposto devido deixou de ser zero."
             });
         }
 
-        // caso de anomalia
         if (atual.aliquotaEfetiva < anterior.aliquotaEfetiva) {
             analises.push({
                 tipo: "ANOMALIA",
                 rendaAnterior: anterior.rendaTributavel,
                 rendaAtual: atual.rendaTributavel,
+                aliquotaAnterior: anterior.aliquotaEfetiva,
+                aliquotaAtual: atual.aliquotaEfetiva,
                 observacao: "A alíquota efetiva reduziu mesmo com aumento de renda."
             });
         }
