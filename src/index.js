@@ -1,5 +1,8 @@
-const { Builder, By, Key } = require("selenium-webdriver");
+const { Builder } = require("selenium-webdriver");
 require("geckodriver");
+
+const fs = require("fs");
+const path = require("path");
 
 const { simularRenda } = require("./simulador");
 const { analisarResultado } = require("./analise");
@@ -24,6 +27,20 @@ const rendasTeste = [
     30000
 ];
 
+function salvarJson(nomeArquivo, dados) {
+    const pasta = path.join(__dirname, "..", "resultados");
+
+    if (!fs.existsSync(pasta)) {
+        fs.mkdirSync(pasta);
+    }
+
+    fs.writeFileSync(
+        path.join(pasta, nomeArquivo),
+        JSON.stringify(dados, null, 2),
+        "utf-8"
+    );
+}
+
 async function main() {
     const driver = await new Builder().forBrowser("firefox").build();
 
@@ -31,17 +48,33 @@ async function main() {
         const resultados = [];
 
         for (const renda of rendasTeste) {
+            console.log(`Simulando renda tributável: R$ ${renda.toFixed(2)}`);
+
             const resultado = await simularRenda(driver, renda);
+
             resultados.push(resultado);
             console.log(resultado);
         }
 
         const analise = analisarResultado(resultados);
+
+        console.log("\nRESULTADOS:");
+        console.table(resultados);
+
         console.log("\nANÁLISE AUTOMATIZADA:");
         console.table(analise);
+
+        salvarJson("resultados.json", resultados);
+        salvarJson("analise.json", analise);
+
+        console.log("\nArquivos gerados em: resultados/resultados.json e resultados/analise.json");
     } finally {
         await driver.quit();
     }
 }
 
-main();
+main().catch((erro) => {
+    console.error("Erro durante a execução da automação:");
+    console.error(erro);
+    process.exit(1);
+});

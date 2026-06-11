@@ -50,11 +50,11 @@ async function preencherRendaTributavel(driver, valor) {
 }
 
 async function pegarValorDoCard(driver, titulo) {
-    const xpath = `//mat-panel-title[.//label[contains(normalize-space(), "${titulo}")]]//label[contains(@class, "card-subtitle-input")]`;
+    const xpath = `//label[contains(@class, "card-title-input") and contains(normalize-space(.), "${titulo}")]/following-sibling::label[contains(@class, "card-subtitle-input")]`;
 
     const elemento = await driver.wait(
         until.elementLocated(By.xpath(xpath)),
-        10000
+        15000
     );
 
     const texto = await elemento.getText();
