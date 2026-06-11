@@ -1,0 +1,51 @@
+const { Builder, By, Key } = require("selenium-webdriver");
+require("geckodriver");
+
+async function pegarValorDoCard(driver, titulo) {
+    const card = await driver.findElement(
+        By.xpath(`//mat-card[contains(., "${titulo}")]`),
+    );
+
+    const labels = await card.findElements(By.css("label.card-result-input"));
+
+    for (const label of labels) {
+        const texto = await label.getText();
+
+        if (texto.trim() !== "") {
+            return texto.trim();
+        }
+    }
+
+    return "";
+}
+
+async function main() {
+    const driver = await new Builder().forBrowser("firefox").build();
+
+    try {
+        await driver.get("https://www27.receita.fazenda.gov.br/simulador-irpf/");
+
+        const campoRenda = await driver.findElement(
+            By.css('input[formcontrolname="rendTributaveis"]'),
+        );
+
+        await campoRenda.click();
+        await campoRenda.sendKeys(Key.CONTROL, "a");
+        await campoRenda.sendKeys("300000");
+        await campoRenda.sendKeys(Key.TAB);
+
+        await driver.sleep(1000);
+
+        const baseCalculo = await pegarValorDoCard(driver, "3. Base de cálculo");
+        const aliquotaEfetiva = await pegarValorDoCard(driver, "5. Alíquota efetiva");
+
+        console.log({
+            baseCalculo,
+            aliquotaEfetiva
+        });
+    } finally {
+        await driver.quit();
+    }
+}
+
+main();
