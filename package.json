@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "geckodriver": "^6.1.0",
     "selenium-webdriver": "^4.44.0"
   }
 }
